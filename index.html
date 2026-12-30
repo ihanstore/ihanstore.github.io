@@ -2894,6 +2894,7 @@ function activateApplication(user){
     ADMIN: null,
 
     PEGAWAI: [
+      'Master Produk',
       'Manajemen Stok',
       'Riwayat Transaksi',
       'Barang Masuk',
@@ -3054,6 +3055,7 @@ function openPage(page, button) {
       ADMIN: null,
 
       PEGAWAI: [
+        'Master Produk',
         'Manajemen Stok',
       'Riwayat Transaksi',
         'Barang Masuk',
@@ -14704,7 +14706,7 @@ function gsStockCard(page,list){
  const count=k=>list.filter(x=>ages[k][3](x.age)).length,value=list.reduce((t,x)=>t+x.value,0),dated=list.filter(x=>x.age!==null);
  const stat=(t,v,c)=>`<div class="st" style="--c:${c}"><span>${t}</span><strong>${v}</strong></div>`;
  const card=(x,n)=>{const g=ages.find(a=>a[3](x.age)),col=g?g[2]:'#94a3b8';
-  return `<article style="--c:${col};animation-delay:${Math.min(n,12)*.06}s"><div class="phone"><i></i></div><div class="info"><strong>${e(x.name)}</strong><small>IMEI ••••${e(x.tail)||'----'}</small><small>${[x.color,x.ram&&'RAM '+x.ram,x.rom].filter(Boolean).map(e).join(' · ')||'Spesifikasi belum diisi'}</small><small>Modal <b>${formatRupiah(x.value)}</b></small><em>${x.age===null?'Tanggal masuk tidak tercatat':x.age+' hari di toko'}</em><u><i style="width:${x.age===null?0:Math.max(4,Math.min(100,x.age/90*100))}%"></i></u></div></article>`;};
+  return `<article style="--c:${col};animation-delay:${Math.min(n,12)*.06}s">${x.foto?`<img src="${e(x.foto)}" alt="" loading="lazy" style="flex:0 0 72px;width:72px;height:96px;object-fit:contain;align-self:center;border-radius:11px">`:'<div class="phone"><i></i></div>'}<div class="info">${x.foto?'':`<small>${x.foto===undefined?'Code.gs belum diperbarui':'Belum ada foto galeri untuk warna ini'}</small>`}<strong>${e(x.name)}</strong><small>IMEI ••••${e(x.tail)||'----'}</small><small>${[x.color,x.ram&&'RAM '+x.ram,x.rom].filter(Boolean).map(e).join(' · ')||'Spesifikasi belum diisi'}</small><small>Modal <b>${formatRupiah(x.value)}</b></small><em>${x.age===null?'Tanggal masuk tidak tercatat':x.age+' hari di toko'}</em><u><i style="width:${x.age===null?0:Math.max(4,Math.min(100,x.age/90*100))}%"></i></u></div></article>`;};
  let filter='all',limit=24;
  const draw=()=>{const k=ages.findIndex(a=>a[0]===filter),rows=k<0?list:list.filter(x=>ages[k][3](x.age));
   box.querySelector('.cards').innerHTML=rows.slice(0,limit).map(card).join('')||'<small>Tidak ada unit pada filter ini.</small>';
@@ -15689,13 +15691,19 @@ body .gs-dd .gs-dd-list button:hover,body .gs-dd .gs-dd-list button:focus-visibl
 
 })();
 (function(){
- const page=window.renderPurchasePage;
- window.renderPurchasePage=function(){
-  page.apply(this,arguments);
-  const add=[...document.querySelectorAll('#pageContent button')].find(b=>/tambah barang masuk/i.test(b.textContent));
+ /* Galeri Warna di Master Produk. Pegawai: tanpa tombol tambah/ubah/hapus produk */
+ const product=window.renderProductPage;
+ window.renderProductPage=function(){
+  product.apply(this,arguments);
+  const add=[...document.querySelectorAll('#pageContent button')].find(b=>/tambah produk/i.test(b.textContent));
   if(!add||add.parentElement.querySelector('.gl-open'))return;
   const b=document.createElement('button');b.type='button';b.className=add.className+' gl-open';b.textContent='🖼 Galeri Warna';b.onclick=openColorGallery;
   const group=document.createElement('div');group.style.cssText='display:flex;gap:10px;flex-wrap:wrap';add.before(group);group.append(b,add);
+  if((window.currentAppUser||{}).role!=='ADMIN'){
+   add.remove();
+   const style=document.createElement('style');style.textContent='#pageContent .prdx th:last-child,#pageContent .prdx td:last-child:not([colspan]){display:none!important}';
+   document.querySelector('#pageContent .prdx').prepend(style);
+  }
  };
 })();
 /* Kecilkan foto sebelum diunggah supaya cepat */
