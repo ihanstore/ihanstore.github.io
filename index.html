@@ -13256,10 +13256,9 @@ function renderSaleProductCatalog() {
 }
 
 
-/* Foto form penjualan: unit IMEI tersedia (foto Barang Masuk), cadangan Galeri Warna */
+/* Foto form penjualan: kartu produk = Galeri Warna (bergantian sesuai warna tersedia); kartu unit IMEI = foto Barang Masuk, cadangan Galeri Warna */
 var gsSaleCache={},gsSaleTurn=0;
 const gsKey=v=>String(v||'').trim().toLowerCase();
-function gsUnitPhoto(u){let p=u.fotoBarangMasuk||[];if(typeof p==='string'){try{p=JSON.parse(p);}catch(e){}}return String((Array.isArray(p)?p.find(Boolean):p)||'').trim();}
 function gsSaleData(id){
  if(!gsSaleCache[id]){
   const entry=gsSaleCache[id]={gallery:{},slides:[]};
@@ -13267,8 +13266,8 @@ function gsSaleData(id){
   Promise.all([call('getAvailableUnits'),call('getColorGallery')]).then(([units,colors])=>{
    colors.forEach(c=>{if(c.foto)entry.gallery[gsKey(c.warna)]=c.foto;});
    const map=new Map();
-   units.forEach(u=>{const k=gsKey(u.warna);if(u.fotoWarna&&!entry.gallery[k])entry.gallery[k]=u.fotoWarna;const s=map.get(k)||{warna:u.warna||'',foto:''};s.foto=s.foto||gsUnitPhoto(u);map.set(k,s);});
-   map.forEach((s,k)=>s.foto=s.foto||entry.gallery[k]||'');
+   units.forEach(u=>{const k=gsKey(u.warna);if(u.fotoWarna&&!entry.gallery[k])entry.gallery[k]=u.fotoWarna;map.set(k,{warna:u.warna||'',foto:''});});
+   map.forEach((s,k)=>s.foto=entry.gallery[k]||'');
    entry.slides=[...map.values()].filter(s=>s.foto);
    gsSalePaint();
    if(String(document.getElementById('saleProduct')?.value)===String(id)&&document.querySelector('.sale-imei-card'))renderSaleUnitCards();
@@ -13282,13 +13281,19 @@ function gsSalePaint(){
  document.querySelectorAll('.sale-product-card[data-pid]').forEach(card=>{
   const slides=gsSaleCache[card.dataset.pid]?.slides;if(!slides||!slides.length)return;
   const s=slides[gsSaleTurn%slides.length],frame=card.querySelector('.sale-product-image');
-  let img=frame.querySelector('img');
-  if(!img){frame.innerHTML='';img=document.createElement('img');frame.appendChild(img);}
-  frame.querySelectorAll('.sale-product-no-image').forEach(x=>x.style.display='none');
-  if(img.getAttribute('src')===s.foto)return;
-  img.onerror=()=>{img.style.display='none';};
-  img.style.display='';img.alt=s.warna;img.title=s.warna;img.src=s.foto;
-  img.animate?.([{opacity:0},{opacity:1}],{duration:600});
+  if(frame.dataset.foto===s.foto)return;
+  frame.dataset.foto=s.foto;
+  // Foto baru dimuat penuh dulu, lalu dipudarkan bersamaan dengan foto lama.
+  const next=new Image();next.alt=s.warna;next.title=s.warna;
+  const show=()=>{
+   if(frame.dataset.foto!==s.foto)return;
+   const old=[...frame.querySelectorAll('img')],fade={duration:1200,easing:'ease-in-out',fill:'both'};
+   frame.querySelectorAll('.sale-product-no-image').forEach(x=>x.style.display='none');
+   frame.appendChild(next);next.animate([{opacity:0},{opacity:1}],fade);
+   old.forEach(o=>{o.animate([{opacity:1},{opacity:0}],fade).onfinish=()=>o.remove();});
+  };
+  next.src=s.foto;
+  next.decode().then(show,()=>{if(next.complete&&next.naturalWidth)show();else delete frame.dataset.foto;});
  });
 }
 setInterval(()=>{if(!document.hidden){gsSaleTurn++;gsSalePaint();}},3500);
@@ -15882,6 +15887,49 @@ document.addEventListener('load',ev=>{
  const frame=img.closest('.sale-product-image,.sale-imei-image');
  if(frame)frame.classList.toggle('land',img.naturalWidth>img.naturalHeight*1.05);
 },true);
+</script>
+<style id="gs-sale-compact">
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) #saleProductCatalog{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) :is(.sale-imei-grid,#saleImeiCards){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) :is(.sale-product-image,.sale-imei-image),body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) :is(.sale-product-image,.sale-imei-image).land{height:clamp(170px,26vw,250px)!important;aspect-ratio:auto!important;min-height:0!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) :is(.sale-product-info,.sale-product-card h4,.sale-product-sku,.sale-product-price,.sale-product-stock){font-size:12px!important;line-height:1.3!important;margin:0 0 2px!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) .sale-product-info{padding:9px!important;margin:0!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) .sale-product-select{min-height:34px!important;padding:7px!important;font-size:12px!important;width:100%}
+#saleCategoryFilter{display:none!important}
+.gs-dd{position:relative}
+.gs-dd>button,.gs-dd-menu button{width:100%;text-align:left;border:0;background:#0b1629;color:#edf5ff;font-size:12px;padding:10px 13px;cursor:pointer}
+.gs-dd>button{border:1px solid #3a5273;border-radius:10px;min-height:42px}
+.gs-dd-menu{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);max-height:220px;overflow:auto;border:1px solid #3a5273;border-radius:10px;background:#0b1629}
+.gs-dd-menu[hidden]{display:none}
+.gs-dd-menu button.on{font-weight:800;color:#38c9df}
+body.mn-light .gs-dd button,body.mn-light .gs-dd-menu{background:#fff;color:#263b5b;border-color:#d3dfed}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) .sale-product-image{position:relative!important;overflow:hidden!important}
+body #saleFormModal:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) .sale-product-image img{position:absolute!important;inset:0!important;box-sizing:border-box!important;backface-visibility:hidden;will-change:opacity}
+</style>
+<script id="gs-sale-dropdown">
+(function(){
+ // Dropdown kategori; <select> asli tetap menyimpan nilai filter.
+ function sync(){
+  const sel=document.getElementById('saleCategoryFilter');if(!sel)return;
+  let dd=sel.parentNode.querySelector('.gs-dd');
+  if(!dd){
+   dd=document.createElement('div');dd.className='gs-dd';dd.innerHTML='<button type="button" aria-haspopup="true"></button><div class="gs-dd-menu" hidden></div>';
+   sel.after(dd);
+   dd.firstChild.onclick=()=>{dd.lastChild.hidden=!dd.lastChild.hidden;};
+  }
+  dd.firstChild.textContent=(sel.options[sel.selectedIndex]?.text||'Semua Kategori')+' ▾';
+  dd.lastChild.replaceChildren(...[...sel.options].map(o=>{
+   const b=document.createElement('button');b.type='button';b.textContent=o.text;if(o.value===sel.value)b.className='on';
+   b.onclick=()=>{sel.value=o.value;dd.lastChild.hidden=true;window.renderSaleProductCatalog();};
+   return b;
+  }));
+ }
+ const draw=window.renderSaleProductCatalog;
+ window.renderSaleProductCatalog=function(){draw.apply(this,arguments);sync();};
+ document.addEventListener('click',e=>{if(!e.target.closest('.gs-dd'))document.querySelectorAll('.gs-dd-menu').forEach(m=>m.hidden=true);});
+ document.addEventListener('focusin',e=>{if(e.target.id==='saleProductSearch')sync();});
+ sync();
+})();
 </script>
 </body>
 </html>
