@@ -2389,23 +2389,6 @@ body.mn-light #pageContent .ihd-capital{background:linear-gradient(135deg,#f7faf
 </head>
 
 <body>
-<!-- Layar logo saat aplikasi dibuka (khusus HP) -->
-<style>
-#gsSplash{display:none}
-@media(max-width:768px){#gsSplash{display:flex;position:fixed;inset:0;z-index:2147483647;background:#000;align-items:center;justify-content:center;overflow:hidden;transition:opacity .35s}
-#gsSplash img{flex:none;width:136vw;height:auto;max-width:none}
-#gsSplash.out{opacity:0;pointer-events:none}}
-</style>
-<div id="gsSplash"><img src="icon-512.png" alt="iHAN STORE" onerror="this.parentNode.remove()"></div>
-<script>
-(function(){
- const el=document.getElementById('gsSplash');
- try{if(sessionStorage.getItem('gsSplashSeen')){el.remove();return;}sessionStorage.setItem('gsSplashSeen','1');}catch(e){}
- const start=Date.now(),hide=()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);};
- addEventListener('load',()=>setTimeout(hide,Math.max(0,900-(Date.now()-start))));
- setTimeout(hide,4000);
-})();
-</script>
 <div id="gsActionOverlay" aria-live="polite" aria-busy="false">
   <div class="gs-overlay-card">
     <div class="gs-overlay-mark" id="gsOverlayMark">&#x2726;</div>
