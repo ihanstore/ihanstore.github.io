@@ -16049,6 +16049,7 @@ body.mn-light #gsNav{background:rgba(255,255,255,.86);border-color:#d8e3f2;box-s
 body.mn-light #gsNav button.gsPlus{color:#fff;background:linear-gradient(135deg,#7c5cff,#13a7cc)}
 body.mn-light #gsAdd>div{background:#fff;border-color:#dce6f3}body.mn-light #gsAdd button{background:#f1f6fd;color:#17345d}
 body:has(#saleFormModal.show) #gsNav,body:has(#purchaseModal) #gsNav{display:none}
+#gsNav.gsUser{max-width:290px;left:24px;right:24px}
 /* tab dan filter turun ke bawah, bukan digeser */
 body:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) #pageContent :is(.tabs,.crx-tabs,.credit-tabs){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;overflow:visible!important}
 body:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a) :is(input,select,textarea){font-size:16px!important;min-height:46px}
@@ -16077,7 +16078,7 @@ body:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not
  const name=b=>b.querySelector('.nav-text').textContent.trim();
  const make=(icon,text,on,fn)=>{const b=document.createElement('button');b.type='button';if(on)b.className='on';b.innerHTML='<i>'+icon+'</i><span></span>';b.lastChild.textContent=text;b.onclick=fn;return b;};
  const copy=(b,short)=>make(b.querySelector('.nav-icon').textContent,short||name(b),b.classList.contains('active'),()=>{sheet.classList.remove('open');b.click();window.scrollTo(0,0);paint();});
- const ico={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',inbox:'<path d="M12 3v11M7 10l5 5 5-5M4 16v4h16v-4"/>',stock:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+ const ico={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',inbox:'<path d="M12 3v11M7 10l5 5 5-5M4 16v4h16v-4"/>',stock:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
  const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ico[n]+'</svg>';
  const tab=(icon,text,on,fn)=>{const b=make('',text,on,fn);b.firstChild.outerHTML=svg(icon);return b;};
  const add=document.createElement('div');add.id='gsAdd';add.innerHTML='<div></div>';shell.append(add);
@@ -16095,6 +16096,14 @@ body:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not
   if(staff){plus=tab('plus','',false,()=>{sheet.classList.remove('open');const o=add.classList.toggle('open');plus.classList.toggle('open',o);plus.setAttribute('aria-expanded',o);});plus.className='gsPlus';plus.lastChild.remove();plus.setAttribute('aria-label','Tambah transaksi');plus.setAttribute('aria-expanded','false');
    add.firstChild.replaceChildren(quick('↗','Penjualan','Penjualan / Sold',()=>window.openSaleModal()),quick('⇩','Barang Masuk','Barang Masuk',()=>window.showPurchaseForm()));}
   add.classList.remove('open');
+  nav.classList.toggle('gsUser',role==='USER');
+  if(role==='USER'){
+   /* Cari: buka Stock lalu fokus ke kolom pencarian (fokus langsung agar keyboard HP muncul) */
+   const cari=tab('search','',false,()=>{sheet.classList.remove('open');const m=items().find(x=>name(x)==='Stock');if(!document.querySelector('#pageContent input[oninput^="renderInventoryCatalog"]')&&m)m.click();const f=document.querySelector('#pageContent input[oninput^="renderInventoryCatalog"]');if(f){f.focus({preventScroll:true});f.scrollIntoView({block:'center'});}paint();});
+   cari.className='gsPlus';cari.lastChild.remove();cari.setAttribute('aria-label','Cari barang');
+   nav.replaceChildren(...[go('Stock','stock','Stok'),cari,tab('user','Akun',false,account)].filter(Boolean));
+   return;
+  }
   nav.replaceChildren(...[role==='ADMIN'?go('Dashboard','home','Beranda'):role==='PEGAWAI'&&go('Master Produk','box','Produk'),staff&&go('Barang Masuk','inbox','Masuk'),plus,go('Stock','stock','Stok'),tab('menu','Menu',false,()=>{closeAdd();open();})].filter(Boolean));
  }
  const heading=t=>{const h=document.createElement('h4');h.textContent=t;return h;};
@@ -16107,6 +16116,11 @@ body:not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not(#_a):not
   }
   if(extra.length)groups.push(heading('AKUN'),...extra);
   sheet.firstChild.replaceChildren(...groups);sheet.classList.add('open');
+ }
+ function account(){
+  const u=window.currentAppUser||{},out=shell.querySelector('.logout-btn');
+  sheet.firstChild.replaceChildren(heading(u.name||u.username||'Akun'),make('⎋','Keluar',false,()=>{sheet.classList.remove('open');if(out)out.click();}));
+  sheet.classList.add('open');
  }
  sheet.onclick=e=>{if(e.target===sheet)sheet.classList.remove('open');};
  function label(){
