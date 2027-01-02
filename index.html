@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>iHAN STORE</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f1b30">
+<meta name="theme-color" content="#000000">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <link rel="icon" type="image/png" href="icon-192.png?v=1">
 <link rel="apple-touch-icon" href="icon-192.png?v=1">
@@ -2414,6 +2414,8 @@ html.gs-restoring,html.gs-restoring body{background:#070c18!important;min-height
 html.gs-restoring.gs-light,html.gs-restoring.gs-light body{background:#eef2fb!important}
 html.gs-restoring.gs-light body::after{color:#536586}
 @keyframes gsBoot{to{transform:rotate(360deg)}}
+/* HP: layar pembuka hitam pekat agar menyatu dengan logo */
+@media(max-width:768px){html.gs-restoring,html.gs-restoring body,html.gs-restoring.gs-light,html.gs-restoring.gs-light body{background:#000!important}html.gs-restoring.gs-light body::after{color:#a9bbda}}
 </style>
 <div id="authGate">
   <div class="auth-card">
