@@ -16053,6 +16053,18 @@ body.mn-light #gsNav button{color:#536586}body.mn-light #gsSheet button{backgrou
 body.mn-light #gsNav{background:rgba(255,255,255,.86);border-color:#d8e3f2;box-shadow:0 12px 30px rgba(30,60,110,.2)}
 body.mn-light #gsNav button.gsPlus{color:#fff;background:linear-gradient(135deg,#7c5cff,#13a7cc)}
 body.mn-light #gsAdd>div{background:#fff;border-color:#dce6f3}body.mn-light #gsAdd button{background:#f1f6fd;color:#17345d}
+/* transisi halus popup (+) dan panel Menu */
+#gsAdd,#gsSheet{display:block;position:fixed;inset:0;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .28s ease,visibility 0s linear .28s}
+#gsSheet{display:flex;align-items:flex-end;z-index:2500;background:rgba(3,8,18,.65)}
+#gsAdd{z-index:890;background:rgba(3,8,18,.55)}
+#gsAdd.open,#gsSheet.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+#gsSheet>div{transform:translate3d(0,100%,0);transition:transform .3s cubic-bezier(.4,0,.2,1);will-change:transform}
+#gsSheet.open>div{transform:translate3d(0,0,0);transition:transform .42s cubic-bezier(.22,1,.36,1)}
+#gsAdd>div{transform:translate3d(-50%,20px,0) scale(.85);transform-origin:50% 100%;transition:transform .25s cubic-bezier(.4,0,.2,1);will-change:transform}
+#gsAdd.open>div{transform:translate3d(-50%,0,0) scale(1);transition:transform .38s cubic-bezier(.34,1.4,.64,1)}
+#gsAdd button{opacity:0;transform:translateY(10px);transition:opacity .18s,transform .18s}
+#gsAdd.open button{opacity:1;transform:none;transition:opacity .25s .06s,transform .35s .06s cubic-bezier(.22,1,.36,1)}
+#gsAdd.open button+button{transition-delay:.12s}
 body:has(#saleFormModal.show) #gsNav,body:has(#purchaseModal) #gsNav{display:none}
 #gsNav.gsUser{max-width:290px;left:24px;right:24px}
 /* tab dan filter turun ke bawah, bukan digeser */
